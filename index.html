@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="Secondly – deine Secondhand-Inventarverwaltung">
+<link rel="manifest" href="manifest.json">
+<title>Secondly Inventar</title>
+<style>
+:root{color-scheme:dark;--bg:#111;--panel:#1c1c1c;--panel2:#252525;--line:#383838;--text:#f4f4f4;--muted:#aaa;--accent:#d9d2c5;--green:#9dc7a5;--red:#e29b9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;background:#171717;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:27px;font-weight:800;letter-spacing:1.5px}.sub{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:1px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}
+nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#171717;position:sticky;top:81px;z-index:4;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:20px}
+nav button.active{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}
+h2{font-size:19px;margin:8px 0 14px}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat,.card,.formbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat strong{font-size:26px;display:block}.stat span{color:var(--muted);font-size:12px}
+button,.btn{cursor:pointer;font:inherit}
+.primary{background:var(--accent);color:#171717;border:0;border-radius:11px;padding:12px 15px;font-weight:750}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.danger{color:var(--red);background:transparent;border:1px solid #633;padding:8px 10px;border-radius:9px}
+input,select,textarea{width:100%;background:#101010;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+.platforms{display:flex;flex-wrap:wrap;gap:8px}.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:8px 10px;color:var(--text);font-size:13px}.pill input{width:auto}
+.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin:9px 0}
+.thumb{width:70px;height:82px;object-fit:cover;border-radius:9px;background:#333;flex-shrink:0}
+.iteminfo{min-width:0;flex:1}.iteminfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{color:var(--muted);font-size:12px}.price{font-weight:700;margin-top:5px}
+.tag{display:inline-block;font-size:10px;color:#ddd;border:1px solid #555;border-radius:20px;padding:3px 7px;margin:4px 3px 0 0}
+.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:34px 12px}
+.actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.actions button{font-size:12px}
+.photo-preview{width:100%;max-height:210px;object-fit:contain;background:#111;border-radius:10px;margin-top:8px}
+footer{color:#777;text-align:center;font-size:11px;padding:18px}
+canvas{max-width:100%}
+@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">secondly.</div><div class="sub">INVENTORY MANAGEMENT</div></header>
+<nav>
+<button class="active" data-tab="dashboard">Übersicht</button>
+<button data-tab="items">Artikel</button>
+<button data-tab="add">+ Erfassen</button>
+<button data-tab="stats">Statistik</button>
+</nav>
+<main>
+<section id="dashboard">
+<h2>Dein Bestand</h2>
+<div class="grid">
+<div class="stat"><strong id="total">0</strong><span>Artikel gesamt</span></div>
+<div class="stat"><strong id="online">0</strong><span>Online</span></div>
+<div class="stat"><strong id="sold">0</strong><span>Verkauft</span></div>
+<div class="stat"><strong id="value">0 €</strong><span>Wert der aktiven Angebote</span></div>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>Schnellstart</h3>
+<p class="muted">Erfasse jedes Kleidungsstück einmal, vergib einen Lagerplatz und markiere, wo es angeboten wird.</p>
+<button class="primary" onclick="showTab('add')">Ersten Artikel erfassen</button>
+</div>
+<div class="card" style="margin-top:12px">
+<h3>Zuletzt hinzugefügt</h3><div id="recent"></div>
+</div>
+</section>
+
+<section id="items" class="hidden">
+<h2>Deine Artikel</h2>
+<input id="search" placeholder="Suchen: Marke, Artikelnummer, Größe …" oninput="renderItems()">
+<div class="row" style="margin:10px 0">
+<select id="filterStatus" onchange="renderItems()"><option value="">Alle Status</option><option>Online</option><option>Reserviert</option><option>Verkauft</option><option>Noch nicht eingestellt</option></select>
+<select id="filterPlatform" onchange="renderItems()"><option value="">Alle Plattformen</option><option>Vinted</option><option>Depop</option><option>eBay</option></select>
+</div>
+<div id="itemList"></div>
+</section>
+
+<section id="add" class="hidden">
+<h2 id="formTitle">Neuen Artikel erfassen</h2>
+<div class="formbox">
+<input type="hidden" id="editId">
+<label>Foto</label><input id="photo" type="file" accept="image/*" capture="environment">
+<img id="preview" class="photo-preview hidden" alt="Artikelvorschau">
+<div class="formgrid">
+<div><label>Marke</label><input id="brand" placeholder="z. B. Armani"></div>
+<div><label>Artikel / Bezeichnung</label><input id="name" placeholder="z. B. Gelbes Poloshirt"></div>
+<div><label>Größe</label><input id="size" placeholder="z. B. M, 38, 102"></div>
+<div><label>Farbe</label><input id="color" placeholder="z. B. Gelb"></div>
+<div><label>Verkaufspreis (€)</label><input id="price" type="number" min="0" step="0.01" placeholder="0,00"></div>
+<div><label>Zustand</label><select id="condition"><option>Sehr gut</option><option>Neu mit Etikett</option><option>Gut</option><option>Akzeptabel</option></select></div>
+<div><label>Lagerplatz</label><input id="location" placeholder="z. B. Kiste A"></div>
+<div><label>Status</label><select id="status"><option>Noch nicht eingestellt</option><option>Online</option><option>Reserviert</option><option>Verkauft</option></select></div>
+</div>
+<label>Plattformen (Mehrfachauswahl)</label>
+<div class="platforms">
+<label class="pill"><input type="checkbox" name="platform" value="Vinted"> Vinted</label>
+<label class="pill"><input type="checkbox" name="platform" value="Depop"> Depop</label>
+<label class="pill"><input type="checkbox" name="platform" value="eBay"> eBay</label>
+</div>
+<label>Notizen / Link zum Angebot</label><textarea id="notes" rows="2" placeholder="Optional"></textarea>
+<div class="row" style="margin-top:15px">
+<button class="primary" onclick="saveItem()">Speichern</button>
+<button class="secondary" onclick="resetForm()">Leeren</button>
+</div>
+<p class="muted">Artikelnummern werden automatisch vergeben (S-0001, S-0002 …).</p>
+</div>
+</section>
+
+<section id="stats" class="hidden">
+<h2>Verkaufsstatistik</h2>
+<div class="grid">
+<div class="stat"><strong id="statSold">0</strong><span>Verkäufe erfasst</span></div>
+<div class="stat"><strong id="revenue">0 €</strong><span>Erfasster Verkaufsumsatz</span></div>
+<div class="stat"><strong id="stock">0</strong><span>Noch nicht verkauft</span></div>
+<div class="stat"><strong id="avg">0 €</strong><span>Ø Verkaufspreis</span></div>
+</div>
+<div class="card" style="margin-top:12px"><h3>Artikel nach Plattform</h3><div id="platformStats" class="muted"></div></div>
+<div class="card" style="margin-top:12px">
+<h3>Daten sichern</h3>
+<p class="muted">Exportiere regelmäßig eine Sicherung. Die Daten liegen zunächst nur auf diesem Gerät.</p>
+<div class="row"><button class="secondary" onclick="exportData()">Daten exportieren</button><button class="secondary" onclick="document.getElementById('importFile').click()">Sicherung importieren</button></div>
+<input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+</div>
+</section>
+<footer>Secondly · Deine Artikel. Deine Übersicht. Deine zweite Chance.</footer>
+</main>
+<script>
+const KEY='secondly_inventory_v1';
+let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+let currentPhoto='';
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem(KEY,JSON.stringify(items));renderAll()}
+function euro(n){return (Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}
+function nextSku(){let max=items.reduce((m,x)=>Math.max(m,Number((x.sku||'').replace('S-',''))||0),0);return 'S-'+String(max+1).padStart(4,'0')}
+function showTab(tab){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ $(tab).classList.remove('hidden');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ if(tab==='add'&&!$('editId').value) $('formTitle').textContent='Neuen Artikel erfassen';
+ if(tab==='items')renderItems(); if(tab==='stats')renderStats();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderAll(){
+ $('total').textContent=items.length;
+ $('online').textContent=items.filter(x=>x.status==='Online').length;
+ $('sold').textContent=items.filter(x=>x.status==='Verkauft').length;
+ $('value').textContent=euro(items.filter(x=>x.status!=='Verkauft').reduce((s,x)=>s+(+x.price||0),0));
+ let recent=[...items].slice(-4).reverse();
+ $('recent').innerHTML=recent.length?recent.map(x=>itemHTML(x,false)).join(''):'<div class="empty">Noch keine Artikel erfasst.</div>';
+ renderStats();
+}
+function itemHTML(x,buttons=true){
+ return `<div class="item"><img class="thumb" src="${x.photo||''}" onerror="this.style.visibility='hidden'" alt=""><div class="iteminfo"><b>${esc(x.sku)} · ${esc(x.brand||'Ohne Marke')} ${esc(x.name||'')}</b><div class="muted">${esc(x.size||'')} · ${esc(x.color||'')} · ${esc(x.location||'Kein Lagerplatz')}</div><div class="price">${euro(x.price)} <span class="tag">${esc(x.status)}</span></div><div>${(x.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>${buttons?`<div class="actions"><button class="secondary" onclick="editItem('${x.id}')">Bearbeiten</button><button class="secondary" onclick="markSold('${x.id}')">Als verkauft</button><button class="danger" onclick="deleteItem('${x.id}')">Löschen</button></div>`:''}</div></div>`
+}
+function renderItems(){
+ let q=$('search').value.toLowerCase(),st=$('filterStatus').value,pl=$('filterPlatform').value;
+ let list=items.filter(x=>(!q||[x.sku,x.brand,x.name,x.size,x.color,x.location].join(' ').toLowerCase().includes(q))&&(!st||x.status===st)&&(!pl||(x.platforms||[]).includes(pl))).slice().reverse();
+ $('itemList').innerHTML=list.length?list.map(x=>itemHTML(x)).join(''):'<div class="empty">Keine passenden Artikel gefunden.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('photo').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();reader.onload=()=>{currentPhoto=reader.result;$('preview').src=currentPhoto;$('preview').classList.remove('hidden')};reader.readAsDataURL(f);
+});
+function saveItem(){
+ const id=$('editId').value;
+ const old=items.find(x=>x.id===id);
+ const data={id:id||String(Date.now()),sku:old?.sku||nextSku(),brand:$('brand').value.trim(),name:$('name').value.trim(),size:$('size').value.trim(),color:$('color').value.trim(),price:+$('price').value||0,condition:$('condition').value,location:$('location').value.trim(),status:$('status').value,platforms:[...document.querySelectorAll('input[name="platform"]:checked')].map(e=>e.value),notes:$('notes').value.trim(),photo:currentPhoto||old?.photo||'',created:old?.created||new Date().toISOString()};
+ if(!data.brand&&!data.name){alert('Bitte mindestens Marke oder Artikelbezeichnung eintragen.');return}
+ if(old)items=items.map(x=>x.id===id?data:x);else items.push(data);
+ persist();resetForm();showTab('items');
+}
+function resetForm(){
+ ['editId','brand','name','size','color','price','location','notes'].forEach(id=>$(id).value='');
+ $('condition').value='Sehr gut';$('status').value='Noch nicht eingestellt';
+ document.querySelectorAll('input[name="platform"]').forEach(e=>e.checked=false);
+ currentPhoto='';$('photo').value='';$('preview').src='';$('preview').classList.add('hidden');$('formTitle').textContent='Neuen Artikel erfassen';
+}
+function editItem(id){
+ const x=items.find(x=>x.id===id);if(!x)return;showTab('add');
+ $('formTitle').textContent='Artikel bearbeiten';$('editId').value=x.id;
+ ['brand','name','size','color','price','condition','location','status','notes'].forEach(k=>$(k).value=x[k]??'');
+ document.querySelectorAll('input[name="platform"]').forEach(e=>e.checked=(x.platforms||[]).includes(e.value));
+ currentPhoto=x.photo||'';if(currentPhoto){$('preview').src=currentPhoto;$('preview').classList.remove('hidden')}
+}
+function markSold(id){items=items.map(x=>x.id===id?{...x,status:'Verkauft'}:x);persist()}
+function deleteItem(id){if(confirm('Diesen Artikel wirklich löschen?')){items=items.filter(x=>x.id!==id);persist()}}
+function renderStats(){
+ const sold=items.filter(x=>x.status==='Verkauft'),rev=sold.reduce((s,x)=>s+(+x.price||0),0);
+ $('statSold').textContent=sold.length;$('revenue').textContent=euro(rev);$('stock').textContent=items.length-sold.length;$('avg').textContent=euro(sold.length?rev/sold.length:0);
+ $('platformStats').innerHTML=['Vinted','Depop','eBay'].map(p=>`${p}: <b>${items.filter(x=>(x.platforms||[]).includes(p)).length}</b>`).join('<br>');
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='secondly-sicherung.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Vorhandene Artikelliste durch Sicherung ersetzen?')){items=d;persist();alert('Sicherung importiert.')}}catch{alert('Datei konnte nicht gelesen werden.')}};r.readAsText(f);e.target.value='';
+}
+renderAll();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
