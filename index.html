@@ -128,20 +128,81 @@ canvas{max-width:100%}
 </main>
 <script>
 const KEY='secondly_inventory_v1';
-let items=JSON.parse(localStorage.getItem(KEY)||'[]');
+let items=[];
 let currentPhoto='';
 const $=id=>document.getElementById(id);
-function persist(){localStorage.setItem(KEY,JSON.stringify(items));renderAll()}
-function euro(n){return (Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'})}
-function nextSku(){let max=items.reduce((m,x)=>Math.max(m,Number((x.sku||'').replace('S-',''))||0),0);return 'S-'+String(max+1).padStart(4,'0')}
+
+let db;
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('SecondlyDB',1);
+  req.onupgradeneeded=()=>{
+   if(!req.result.objectStoreNames.contains('data'))
+    req.result.createObjectStore('data',{keyPath:'key'});
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function loadDB(){
+ db=await openDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('data','readonly');
+  const req=tx.objectStore('data').get('inventory');
+  req.onsuccess=()=>{
+   if(req.result){
+    items=req.result.items||[];
+   }else{
+    try{
+     items=JSON.parse(localStorage.getItem(KEY)||'[]');
+    }catch{
+     items=[];
+    }
+    saveDB().then(()=>{
+     localStorage.removeItem(KEY);
+     resolve();
+    }).catch(reject);
+    return;
+   }
+   resolve();
+  };
+  req.onerror=()=>reject(req.error);
+ });
+}
+function saveDB(){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('data','readwrite');
+  tx.objectStore('data').put({key:'inventory',items});
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error);
+ });
+}
+async function persist(){
+ try{
+  await saveDB();
+  renderAll();
+ }catch(e){
+  alert('Speichern fehlgeschlagen! Bitte Daten exportieren. '+e.message);
+ }
+}
+function euro(n){
+ return (Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+}
+function nextSku(){
+ let max=items.reduce((m,x)=>Math.max(m,Number((x.sku||'').replace('S-',''))||0),0);
+ return 'S-'+String(max+1).padStart(4,'0');
+}
 function showTab(tab){
  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
  $(tab).classList.remove('hidden');
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='add'&&!$('editId').value) $('formTitle').textContent='Neuen Artikel erfassen';
- if(tab==='items')renderItems(); if(tab==='stats')renderStats();
+ if(tab==='add'&&!$('editId').value)$('formTitle').textContent='Neuen Artikel erfassen';
+ if(tab==='items')renderItems();
+ if(tab==='stats')renderStats();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
 function renderAll(){
  $('total').textContent=items.length;
  $('online').textContent=items.filter(x=>x.status==='Online').length;
@@ -152,25 +213,35 @@ function renderAll(){
  renderStats();
 }
 function itemHTML(x,buttons=true){
- return `<div class="item"><img class="thumb" src="${x.photo||''}" onerror="this.style.visibility='hidden'" alt=""><div class="iteminfo"><b>${esc(x.sku)} · ${esc(x.brand||'Ohne Marke')} ${esc(x.name||'')}</b><div class="muted">${esc(x.size||'')} · ${esc(x.color||'')} · ${esc(x.location||'Kein Lagerplatz')}</div><div class="price">${euro(x.price)} <span class="tag">${esc(x.status)}</span></div><div>${(x.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>${buttons?`<div class="actions"><button class="secondary" onclick="editItem('${x.id}')">Bearbeiten</button><button class="secondary" onclick="markSold('${x.id}')">Als verkauft</button><button class="danger" onclick="deleteItem('${x.id}')">Löschen</button></div>`:''}</div></div>`
+ return `<div class="item"><img class="thumb" src="${x.photo||''}" onerror="this.style.visibility='hidden'" alt=""><div class="iteminfo"><b>${esc(x.sku)} · ${esc(x.brand||'Ohne Marke')} ${esc(x.name||'')}</b><div class="muted">${esc(x.size||'')} · ${esc(x.color||'')} · ${esc(x.location||'Kein Lagerplatz')}</div><div class="price">${euro(x.price)} <span class="tag">${esc(x.status)}</span></div><div>${(x.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>${buttons?`<div class="actions"><button class="secondary" onclick="editItem('${x.id}')">Bearbeiten</button><button class="secondary" onclick="markSold('${x.id}')">Als verkauft</button><button class="danger" onclick="deleteItem('${x.id}')">Löschen</button></div>`:''}</div></div>`;
 }
 function renderItems(){
  let q=$('search').value.toLowerCase(),st=$('filterStatus').value,pl=$('filterPlatform').value;
  let list=items.filter(x=>(!q||[x.sku,x.brand,x.name,x.size,x.color,x.location].join(' ').toLowerCase().includes(q))&&(!st||x.status===st)&&(!pl||(x.platforms||[]).includes(pl))).slice().reverse();
  $('itemList').innerHTML=list.length?list.map(x=>itemHTML(x)).join(''):'<div class="empty">Keine passenden Artikel gefunden.</div>';
 }
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 $('photo').addEventListener('change',e=>{
  const f=e.target.files[0];if(!f)return;
- const reader=new FileReader();reader.onload=()=>{currentPhoto=reader.result;$('preview').src=currentPhoto;$('preview').classList.remove('hidden')};reader.readAsDataURL(f);
+ const reader=new FileReader();
+ reader.onload=()=>{
+  currentPhoto=reader.result;
+  $('preview').src=currentPhoto;
+  $('preview').classList.remove('hidden');
+ };
+ reader.readAsDataURL(f);
 });
-function saveItem(){
+async function saveItem(){
  const id=$('editId').value;
  const old=items.find(x=>x.id===id);
  const data={id:id||String(Date.now()),sku:old?.sku||nextSku(),brand:$('brand').value.trim(),name:$('name').value.trim(),size:$('size').value.trim(),color:$('color').value.trim(),price:+$('price').value||0,condition:$('condition').value,location:$('location').value.trim(),status:$('status').value,platforms:[...document.querySelectorAll('input[name="platform"]:checked')].map(e=>e.value),notes:$('notes').value.trim(),photo:currentPhoto||old?.photo||'',created:old?.created||new Date().toISOString()};
  if(!data.brand&&!data.name){alert('Bitte mindestens Marke oder Artikelbezeichnung eintragen.');return}
  if(old)items=items.map(x=>x.id===id?data:x);else items.push(data);
- persist();resetForm();showTab('items');
+ await persist();
+ resetForm();
+ showTab('items');
 }
 function resetForm(){
  ['editId','brand','name','size','color','price','location','notes'].forEach(id=>$(id).value='');
@@ -179,26 +250,65 @@ function resetForm(){
  currentPhoto='';$('photo').value='';$('preview').src='';$('preview').classList.add('hidden');$('formTitle').textContent='Neuen Artikel erfassen';
 }
 function editItem(id){
- const x=items.find(x=>x.id===id);if(!x)return;showTab('add');
+ const x=items.find(x=>x.id===id);if(!x)return;
+ showTab('add');
  $('formTitle').textContent='Artikel bearbeiten';$('editId').value=x.id;
  ['brand','name','size','color','price','condition','location','status','notes'].forEach(k=>$(k).value=x[k]??'');
  document.querySelectorAll('input[name="platform"]').forEach(e=>e.checked=(x.platforms||[]).includes(e.value));
- currentPhoto=x.photo||'';if(currentPhoto){$('preview').src=currentPhoto;$('preview').classList.remove('hidden')}
+ currentPhoto=x.photo||'';
+ if(currentPhoto){$('preview').src=currentPhoto;$('preview').classList.remove('hidden')}
 }
-function markSold(id){items=items.map(x=>x.id===id?{...x,status:'Verkauft'}:x);persist()}
-function deleteItem(id){if(confirm('Diesen Artikel wirklich löschen?')){items=items.filter(x=>x.id!==id);persist()}}
+async function markSold(id){
+ items=items.map(x=>x.id===id?{...x,status:'Verkauft'}:x);
+ await persist();
+}
+async function deleteItem(id){
+ if(confirm('Diesen Artikel wirklich löschen?')){
+  items=items.filter(x=>x.id!==id);
+  await persist();
+ }
+}
 function renderStats(){
  const sold=items.filter(x=>x.status==='Verkauft'),rev=sold.reduce((s,x)=>s+(+x.price||0),0);
- $('statSold').textContent=sold.length;$('revenue').textContent=euro(rev);$('stock').textContent=items.length-sold.length;$('avg').textContent=euro(sold.length?rev/sold.length:0);
+ $('statSold').textContent=sold.length;
+ $('revenue').textContent=euro(rev);
+ $('stock').textContent=items.length-sold.length;
+ $('avg').textContent=euro(sold.length?rev/sold.length:0);
  $('platformStats').innerHTML=['Vinted','Depop','eBay'].map(p=>`${p}: <b>${items.filter(x=>(x.platforms||[]).includes(p)).length}</b>`).join('<br>');
 }
 function exportData(){
- const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='secondly-sicherung.json';a.click();URL.revokeObjectURL(a.href);
+ const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='secondly-sicherung.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function importData(e){
- const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d))throw 0;if(confirm('Vorhandene Artikelliste durch Sicherung ersetzen?')){items=d;persist();alert('Sicherung importiert.')}}catch{alert('Datei konnte nicht gelesen werden.')}};r.readAsText(f);e.target.value='';
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=async()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d))throw 0;
+   if(confirm('Vorhandene Artikelliste durch Sicherung ersetzen?')){
+    items=d;
+    await persist();
+    alert('Sicherung importiert.');
+   }
+  }catch{alert('Datei konnte nicht gelesen werden.')}
+ };
+ r.readAsText(f);
+ e.target.value='';
 }
-renderAll();
+(async()=>{
+ try{
+  await loadDB();
+  renderAll();
+ }catch(e){
+  alert('Speicher konnte nicht geladen werden: '+e.message);
+ }
+})();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>
