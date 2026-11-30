@@ -1,314 +1,499 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171717">
-<meta name="description" content="Secondly – deine Secondhand-Inventarverwaltung">
-<link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
 <title>Secondly Inventar</title>
+
 <style>
-:root{color-scheme:dark;--bg:#111;--panel:#1c1c1c;--panel2:#252525;--line:#383838;--text:#f4f4f4;--muted:#aaa;--accent:#d9d2c5;--green:#9dc7a5;--red:#e29b9b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:22px 18px 14px;background:#171717;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.brand{font-size:27px;font-weight:800;letter-spacing:1.5px}.sub{color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:1px}
-main{max-width:760px;margin:auto;padding:16px 14px 90px}
-nav{display:flex;gap:8px;overflow:auto;padding:12px 14px;background:#171717;position:sticky;top:81px;z-index:4;border-bottom:1px solid var(--line)}
-nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:20px}
-nav button.active{background:var(--accent);color:#171717;border-color:var(--accent);font-weight:700}
-h2{font-size:19px;margin:8px 0 14px}h3{font-size:14px;margin:0 0 8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat,.card,.formbox{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}
-.stat strong{font-size:26px;display:block}.stat span{color:var(--muted);font-size:12px}
-button,.btn{cursor:pointer;font:inherit}
-.primary{background:var(--accent);color:#171717;border:0;border-radius:11px;padding:12px 15px;font-weight:750}
-.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.danger{color:var(--red);background:transparent;border:1px solid #633;padding:8px 10px;border-radius:9px}
-input,select,textarea{width:100%;background:#101010;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit}
-label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}
-.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
-.platforms{display:flex;flex-wrap:wrap;gap:8px}.pill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:8px 10px;color:var(--text);font-size:13px}.pill input{width:auto}
-.item{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;margin:9px 0}
-.thumb{width:70px;height:82px;object-fit:cover;border-radius:9px;background:#333;flex-shrink:0}
-.iteminfo{min-width:0;flex:1}.iteminfo b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.muted{color:var(--muted);font-size:12px}.price{font-weight:700;margin-top:5px}
-.tag{display:inline-block;font-size:10px;color:#ddd;border:1px solid #555;border-radius:20px;padding:3px 7px;margin:4px 3px 0 0}
-.hidden{display:none!important}.empty{text-align:center;color:var(--muted);padding:34px 12px}
-.actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}.actions button{font-size:12px}
-.photo-preview{width:100%;max-height:210px;object-fit:contain;background:#111;border-radius:10px;margin-top:8px}
-footer{color:#777;text-align:center;font-size:11px;padding:18px}
-canvas{max-width:100%}
-@media(min-width:600px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:22px;background:#191919;border-bottom:1px solid #333}
+.logo{font-size:36px;font-weight:900;letter-spacing:-2px}
+.logo span:nth-child(1){color:#ff4fa3}
+.logo span:nth-child(2){color:#ffe45c}
+.logo span:nth-child(3){color:#53c8ff}
+.logo span:nth-child(4){color:#72e6a3}
+.subtitle{font-size:11px;letter-spacing:3px;color:#aaa;margin-top:5px}
+main{max-width:900px;margin:auto;padding:15px}
+button{border:0;border-radius:9px;padding:12px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(110deg,#ff4fa3,#a66cff,#53c8ff);color:#111}
+.secondary{background:#333;color:#fff}
+.danger{background:#542727;color:#ffaaaa}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}
+.stat{background:#202020;border-radius:12px;text-align:center;padding:13px 5px}
+.stat strong{display:block;font-size:22px;margin-bottom:5px}
+.stat small{color:#aaa}
+.toolbar{display:flex;gap:8px;margin-bottom:14px}
+.toolbar button{flex:1}
+input,select,textarea{width:100%;padding:12px;background:#292929;color:white;border:1px solid #444;border-radius:8px;margin:6px 0 12px;font-size:15px}
+label{display:block;color:#ccc;font-size:13px;margin-top:5px}
+textarea{min-height:75px}
+.formbox{display:none;background:#202020;padding:15px;border-radius:12px;margin-bottom:18px}
+.form-actions{display:flex;gap:8px}
+.form-actions button{flex:1}
+#preview{max-width:100%;max-height:200px;display:none;margin:8px auto;border-radius:8px}
+.filters{display:flex;gap:8px}
+.filters select{flex:1}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.item{background:#202020;border:1px solid #333;border-radius:12px;overflow:hidden}
+.item img{width:100%;height:155px;object-fit:cover;background:#292929}
+.item-content{padding:10px}
+.item h3{font-size:15px;margin:0 0 7px;overflow-wrap:anywhere}
+.item p{font-size:12px;color:#aaa;margin:5px 0}
+.price{font-size:17px;font-weight:bold;color:#ffe45c;margin:8px 0}
+.tag{display:inline-block;background:#353535;padding:4px 6px;border-radius:5px;font-size:10px;margin:2px}
+.item-actions{display:flex;gap:5px;margin-top:9px}
+.item-actions button{flex:1;padding:8px 4px;font-size:12px}
+.empty{text-align:center;color:#aaa;padding:35px 10px;grid-column:1/-1}
+footer{text-align:center;color:#666;font-size:12px;padding:25px}
+@media(max-width:420px){.items{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
+
 <body>
-<header><div class="brand">secondly.</div><div class="sub">INVENTORY MANAGEMENT</div></header>
-<nav>
-<button class="active" data-tab="dashboard">Übersicht</button>
-<button data-tab="items">Artikel</button>
-<button data-tab="add">+ Erfassen</button>
-<button data-tab="stats">Statistik</button>
-</nav>
+
+<header>
+  <div class="logo"><span>S</span><span>E</span><span>C</span><span>O</span>NDLY</div>
+  <div class="subtitle">SECOND HAND · SECOND CHANCE</div>
+</header>
+
 <main>
-<section id="dashboard">
-<h2>Dein Bestand</h2>
-<div class="grid">
-<div class="stat"><strong id="total">0</strong><span>Artikel gesamt</span></div>
-<div class="stat"><strong id="online">0</strong><span>Online</span></div>
-<div class="stat"><strong id="sold">0</strong><span>Verkauft</span></div>
-<div class="stat"><strong id="value">0 €</strong><span>Wert der aktiven Angebote</span></div>
-</div>
-<div class="card" style="margin-top:12px">
-<h3>Schnellstart</h3>
-<p class="muted">Erfasse jedes Kleidungsstück einmal, vergib einen Lagerplatz und markiere, wo es angeboten wird.</p>
-<button class="primary" onclick="showTab('add')">Ersten Artikel erfassen</button>
-</div>
-<div class="card" style="margin-top:12px">
-<h3>Zuletzt hinzugefügt</h3><div id="recent"></div>
-</div>
+
+<section class="stats">
+  <div class="stat"><strong id="totalCount">0</strong><small>Artikel</small></div>
+  <div class="stat"><strong id="soldCount">0</strong><small>Verkauft</small></div>
+  <div class="stat"><strong id="revenue">0 €</strong><small>Umsatz</small></div>
 </section>
 
-<section id="items" class="hidden">
-<h2>Deine Artikel</h2>
-<input id="search" placeholder="Suchen: Marke, Artikelnummer, Größe …" oninput="renderItems()">
-<div class="row" style="margin:10px 0">
-<select id="filterStatus" onchange="renderItems()"><option value="">Alle Status</option><option>Online</option><option>Reserviert</option><option>Verkauft</option><option>Noch nicht eingestellt</option></select>
-<select id="filterPlatform" onchange="renderItems()"><option value="">Alle Plattformen</option><option>Vinted</option><option>Depop</option><option>eBay</option></select>
+<div class="toolbar">
+  <button class="primary" onclick="newItem()">+ Artikel hinzufügen</button>
+  <button class="secondary" onclick="exportBackup()">Backup</button>
 </div>
-<div id="itemList"></div>
+
+<section class="formbox" id="formbox">
+  <h2 id="formTitle">Neuer Artikel</h2>
+  <input type="hidden" id="editId">
+
+  <label>Artikelname *</label>
+  <input id="name" placeholder="z. B. Armani Shirt">
+
+  <label>Marke</label>
+  <input id="brand" placeholder="Marke">
+
+  <label>Größe</label>
+  <input id="size" placeholder="z. B. M, 38, 102">
+
+  <label>Verkaufspreis (€)</label>
+  <input id="price" type="number" min="0" step="0.01" placeholder="0.00">
+
+  <label>Einkaufspreis (€)</label>
+  <input id="cost" type="number" min="0" step="0.01" placeholder="0.00">
+
+  <label>Plattform</label>
+  <select id="platform">
+    <option>Vinted</option>
+    <option>Depop</option>
+    <option>eBay</option>
+    <option>Mehrere</option>
+    <option>Offline</option>
+  </select>
+
+  <label>Lagerplatz</label>
+  <input id="location" placeholder="z. B. Kiste A1, Regal 2">
+
+  <label>Status</label>
+  <select id="status">
+    <option>Online</option>
+    <option>Nicht online</option>
+    <option>Verkauft</option>
+  </select>
+
+  <label>Beschreibung / Notizen</label>
+  <textarea id="notes" placeholder="Zustand, Besonderheiten ..."></textarea>
+
+  <label>Foto aufnehmen oder auswählen</label>
+  <input id="photo" type="file" accept="image/*" capture="environment">
+  <img id="preview" alt="Foto-Vorschau">
+
+  <div class="form-actions">
+    <button class="primary" onclick="saveItem()">Speichern</button>
+    <button class="secondary" onclick="closeForm()">Abbrechen</button>
+  </div>
 </section>
 
-<section id="add" class="hidden">
-<h2 id="formTitle">Neuen Artikel erfassen</h2>
-<div class="formbox">
-<input type="hidden" id="editId">
-<label>Foto</label><input id="photo" type="file" accept="image/*">
-<img id="preview" class="photo-preview hidden" alt="Artikelvorschau">
-<div class="formgrid">
-<div><label>Marke</label><input id="brand" placeholder="z. B. Armani"></div>
-<div><label>Artikel / Bezeichnung</label><input id="name" placeholder="z. B. Gelbes Poloshirt"></div>
-<div><label>Größe</label><input id="size" placeholder="z. B. M, 38, 102"></div>
-<div><label>Farbe</label><input id="color" placeholder="z. B. Gelb"></div>
-<div><label>Verkaufspreis (€)</label><input id="price" type="number" min="0" step="0.01" placeholder="0,00"></div>
-<div><label>Zustand</label><select id="condition"><option>Sehr gut</option><option>Neu mit Etikett</option><option>Gut</option><option>Akzeptabel</option></select></div>
-<div><label>Lagerplatz</label><input id="location" placeholder="z. B. Kiste A"></div>
-<div><label>Status</label><select id="status"><option>Noch nicht eingestellt</option><option>Online</option><option>Reserviert</option><option>Verkauft</option></select></div>
-</div>
-<label>Plattformen (Mehrfachauswahl)</label>
-<div class="platforms">
-<label class="pill"><input type="checkbox" name="platform" value="Vinted"> Vinted</label>
-<label class="pill"><input type="checkbox" name="platform" value="Depop"> Depop</label>
-<label class="pill"><input type="checkbox" name="platform" value="eBay"> eBay</label>
-</div>
-<label>Notizen / Link zum Angebot</label><textarea id="notes" rows="2" placeholder="Optional"></textarea>
-<div class="row" style="margin-top:15px">
-<button class="primary" onclick="saveItem()">Speichern</button>
-<button class="secondary" onclick="resetForm()">Leeren</button>
-</div>
-<p class="muted">Artikelnummern werden automatisch vergeben (S-0001, S-0002 …).</p>
-</div>
-</section>
+<input id="search" placeholder="Artikel suchen ..." oninput="render()">
 
-<section id="stats" class="hidden">
-<h2>Verkaufsstatistik</h2>
-<div class="grid">
-<div class="stat"><strong id="statSold">0</strong><span>Verkäufe erfasst</span></div>
-<div class="stat"><strong id="revenue">0 €</strong><span>Erfasster Verkaufsumsatz</span></div>
-<div class="stat"><strong id="stock">0</strong><span>Noch nicht verkauft</span></div>
-<div class="stat"><strong id="avg">0 €</strong><span>Ø Verkaufspreis</span></div>
+<div class="filters">
+  <select id="filterStatus" onchange="render()">
+    <option value="">Alle Status</option>
+    <option>Online</option>
+    <option>Nicht online</option>
+    <option>Verkauft</option>
+  </select>
+
+  <select id="filterPlatform" onchange="render()">
+    <option value="">Alle Plattformen</option>
+    <option>Vinted</option>
+    <option>Depop</option>
+    <option>eBay</option>
+    <option>Mehrere</option>
+    <option>Offline</option>
+  </select>
 </div>
-<div class="card" style="margin-top:12px"><h3>Artikel nach Plattform</h3><div id="platformStats" class="muted"></div></div>
-<div class="card" style="margin-top:12px">
-<h3>Daten sichern</h3>
-<p class="muted">Exportiere regelmäßig eine Sicherung. Die Daten liegen zunächst nur auf diesem Gerät.</p>
-<div class="row"><button class="secondary" onclick="exportData()">Daten exportieren</button><button class="secondary" onclick="document.getElementById('importFile').click()">Sicherung importieren</button></div>
-<input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
-</div>
-</section>
-<footer>Secondly · Deine Artikel. Deine Übersicht. Deine zweite Chance.</footer>
+
+<div class="items" id="items"></div>
+
 </main>
+
+<footer>SECONDLY · Dein Bestand. Deine Übersicht.</footer>
+
 <script>
-const KEY='secondly_inventory_v1';
-let items=[];
-let currentPhoto='';
-const $=id=>document.getElementById(id);
+const STORAGE_KEY = "secondly_inventory_v1";
+let inventory = [];
+let currentPhoto = "";
+let photoChanged = false;
 
-let db;
-function openDB(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open('SecondlyDB',1);
-  req.onupgradeneeded=()=>{
-   if(!req.result.objectStoreNames.contains('data'))
-    req.result.createObjectStore('data',{keyPath:'key'});
-  };
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
- });
-}
-async function loadDB(){
- db=await openDB();
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction('data','readonly');
-  const req=tx.objectStore('data').get('inventory');
-  req.onsuccess=()=>{
-   if(req.result){
-    items=req.result.items||[];
-   }else{
-    try{
-     items=JSON.parse(localStorage.getItem(KEY)||'[]');
-    }catch{
-     items=[];
-    }
-    saveDB().then(()=>{
-     localStorage.removeItem(KEY);
-     resolve();
-    }).catch(reject);
-    return;
-   }
-   resolve();
-  };
-  req.onerror=()=>reject(req.error);
- });
-}
-function saveDB(){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction('data','readwrite');
-  tx.objectStore('data').put({key:'inventory',items});
-  tx.oncomplete=()=>resolve();
-  tx.onerror=()=>reject(tx.error);
-  tx.onabort=()=>reject(tx.error);
- });
-}
-async function persist(){
- try{
-  await saveDB();
-  renderAll();
- }catch(e){
-  alert('Speichern fehlgeschlagen! Bitte Daten exportieren. '+e.message);
- }
-}
-function euro(n){
- return (Number(n)||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
-}
-function nextSku(){
- let max=items.reduce((m,x)=>Math.max(m,Number((x.sku||'').replace('S-',''))||0),0);
- return 'S-'+String(max+1).padStart(4,'0');
-}
-function showTab(tab){
- document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
- $(tab).classList.remove('hidden');
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
- if(tab==='add'&&!$('editId').value)$('formTitle').textContent='Neuen Artikel erfassen';
- if(tab==='items')renderItems();
- if(tab==='stats')renderStats();
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-
-function renderAll(){
- $('total').textContent=items.length;
- $('online').textContent=items.filter(x=>x.status==='Online').length;
- $('sold').textContent=items.filter(x=>x.status==='Verkauft').length;
- $('value').textContent=euro(items.filter(x=>x.status!=='Verkauft').reduce((s,x)=>s+(+x.price||0),0));
- let recent=[...items].slice(-4).reverse();
- $('recent').innerHTML=recent.length?recent.map(x=>itemHTML(x,false)).join(''):'<div class="empty">Noch keine Artikel erfasst.</div>';
- renderStats();
-}
-function itemHTML(x,buttons=true){
- return `<div class="item"><img class="thumb" src="${x.photo||''}" onerror="this.style.visibility='hidden'" alt=""><div class="iteminfo"><b>${esc(x.sku)} · ${esc(x.brand||'Ohne Marke')} ${esc(x.name||'')}</b><div class="muted">${esc(x.size||'')} · ${esc(x.color||'')} · ${esc(x.location||'Kein Lagerplatz')}</div><div class="price">${euro(x.price)} <span class="tag">${esc(x.status)}</span></div><div>${(x.platforms||[]).map(p=>`<span class="tag">${esc(p)}</span>`).join('')}</div>${buttons?`<div class="actions"><button class="secondary" onclick="editItem('${x.id}')">Bearbeiten</button><button class="secondary" onclick="markSold('${x.id}')">Als verkauft</button><button class="danger" onclick="deleteItem('${x.id}')">Löschen</button></div>`:''}</div></div>`;
-}
-function renderItems(){
- let q=$('search').value.toLowerCase(),st=$('filterStatus').value,pl=$('filterPlatform').value;
- let list=items.filter(x=>(!q||[x.sku,x.brand,x.name,x.size,x.color,x.location].join(' ').toLowerCase().includes(q))&&(!st||x.status===st)&&(!pl||(x.platforms||[]).includes(pl))).slice().reverse();
- $('itemList').innerHTML=list.length?list.map(x=>itemHTML(x)).join(''):'<div class="empty">Keine passenden Artikel gefunden.</div>';
-}
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-$('photo').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- const reader=new FileReader();
- reader.onload=()=>{
-  currentPhoto=reader.result;
-  $('preview').src=currentPhoto;
-  $('preview').classList.remove('hidden');
- };
- reader.readAsDataURL(f);
-});
-async function saveItem(){
- const id=$('editId').value;
- const old=items.find(x=>x.id===id);
- const data={id:id||String(Date.now()),sku:old?.sku||nextSku(),brand:$('brand').value.trim(),name:$('name').value.trim(),size:$('size').value.trim(),color:$('color').value.trim(),price:+$('price').value||0,condition:$('condition').value,location:$('location').value.trim(),status:$('status').value,platforms:[...document.querySelectorAll('input[name="platform"]:checked')].map(e=>e.value),notes:$('notes').value.trim(),photo:currentPhoto||old?.photo||'',created:old?.created||new Date().toISOString()};
- if(!data.brand&&!data.name){alert('Bitte mindestens Marke oder Artikelbezeichnung eintragen.');return}
- if(old)items=items.map(x=>x.id===id?data:x);else items.push(data);
- await persist();
- resetForm();
- showTab('items');
-}
-function resetForm(){
- ['editId','brand','name','size','color','price','location','notes'].forEach(id=>$(id).value='');
- $('condition').value='Sehr gut';$('status').value='Noch nicht eingestellt';
- document.querySelectorAll('input[name="platform"]').forEach(e=>e.checked=false);
- currentPhoto='';$('photo').value='';$('preview').src='';$('preview').classList.add('hidden');$('formTitle').textContent='Neuen Artikel erfassen';
-}
-function editItem(id){
- const x=items.find(x=>x.id===id);if(!x)return;
- showTab('add');
- $('formTitle').textContent='Artikel bearbeiten';$('editId').value=x.id;
- ['brand','name','size','color','price','condition','location','status','notes'].forEach(k=>$(k).value=x[k]??'');
- document.querySelectorAll('input[name="platform"]').forEach(e=>e.checked=(x.platforms||[]).includes(e.value));
- currentPhoto=x.photo||'';
- if(currentPhoto){$('preview').src=currentPhoto;$('preview').classList.remove('hidden')}
-}
-async function markSold(id){
- items=items.map(x=>x.id===id?{...x,status:'Verkauft'}:x);
- await persist();
-}
-async function deleteItem(id){
- if(confirm('Diesen Artikel wirklich löschen?')){
-  items=items.filter(x=>x.id!==id);
-  await persist();
- }
-}
-function renderStats(){
- const sold=items.filter(x=>x.status==='Verkauft'),rev=sold.reduce((s,x)=>s+(+x.price||0),0);
- $('statSold').textContent=sold.length;
- $('revenue').textContent=euro(rev);
- $('stock').textContent=items.length-sold.length;
- $('avg').textContent=euro(sold.length?rev/sold.length:0);
- $('platformStats').innerHTML=['Vinted','Depop','eBay'].map(p=>`${p}: <b>${items.filter(x=>(x.platforms||[]).includes(p)).length}</b>`).join('<br>');
-}
-function exportData(){
- const blob=new Blob([JSON.stringify(items,null,2)],{type:'application/json'});
- const a=document.createElement('a');
- a.href=URL.createObjectURL(blob);
- a.download='secondly-sicherung.json';
- a.click();
- setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-function importData(e){
- const f=e.target.files[0];if(!f)return;
- const r=new FileReader();
- r.onload=async()=>{
+function loadData(){
   try{
-   const d=JSON.parse(r.result);
-   if(!Array.isArray(d))throw 0;
-   if(confirm('Vorhandene Artikelliste durch Sicherung ersetzen?')){
-    items=d;
-    await persist();
-    alert('Sicherung importiert.');
-   }
-  }catch{alert('Datei konnte nicht gelesen werden.')}
- };
- r.readAsText(f);
- e.target.value='';
+    const saved = localStorage.getItem(STORAGE_KEY);
+    inventory = saved ? JSON.parse(saved) : [];
+    if(!Array.isArray(inventory)) inventory = [];
+  }catch(error){
+    inventory = [];
+    alert("Gespeicherte Daten konnten nicht gelesen werden.");
+  }
 }
-(async()=>{
- try{
-  await loadDB();
-  renderAll();
- }catch(e){
-  alert('Speicher konnte nicht geladen werden: '+e.message);
- }
-})();
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+function persist(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(inventory));
+    return true;
+  }catch(error){
+    alert("Speichern fehlgeschlagen. Möglicherweise ist der Gerätespeicher voll.");
+    return false;
+  }
+}
+
+function newItem(){
+  resetForm();
+  document.getElementById("formTitle").textContent = "Neuer Artikel";
+  document.getElementById("formbox").style.display = "block";
+  document.getElementById("formbox").scrollIntoView({behavior:"smooth"});
+}
+
+function resetForm(){
+  ["editId","name","brand","size","price","cost","location","notes"].forEach(id=>{
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("platform").value = "Vinted";
+  document.getElementById("status").value = "Online";
+  document.getElementById("photo").value = "";
+  document.getElementById("preview").style.display = "none";
+
+  currentPhoto = "";
+  photoChanged = false;
+}
+
+function closeForm(){
+  document.getElementById("formbox").style.display = "none";
+  resetForm();
+}
+
+function compressImage(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+
+    reader.onerror = reject;
+
+    reader.onload = ()=>{
+      const img = new Image();
+
+      img.onerror = reject;
+
+      img.onload = ()=>{
+        const max = 900;
+        let width = img.width;
+        let height = img.height;
+
+        if(width > height && width > max){
+          height = Math.round(height * max / width);
+          width = max;
+        }else if(height > max){
+          width = Math.round(width * max / height);
+          height = max;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img,0,0,width,height);
+
+        resolve(canvas.toDataURL("image/jpeg",0.7));
+      };
+
+      img.src = reader.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+document.getElementById("photo").addEventListener("change",async function(){
+  const file = this.files && this.files[0];
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")){
+    alert("Bitte eine Bilddatei auswählen.");
+    return;
+  }
+
+  try{
+    currentPhoto = await compressImage(file);
+    photoChanged = true;
+
+    const preview = document.getElementById("preview");
+    preview.src = currentPhoto;
+    preview.style.display = "block";
+  }catch(error){
+    alert("Foto konnte nicht geladen werden.");
+  }
+});
+
+function saveItem(){
+  const name = document.getElementById("name").value.trim();
+
+  if(!name){
+    alert("Bitte gib einen Artikelnamen ein.");
+    return;
+  }
+
+  const id = document.getElementById("editId").value;
+  const old = id ? inventory.find(item=>item.id === id) : null;
+
+  const item = {
+    id: id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
+    name: name,
+    brand: document.getElementById("brand").value.trim(),
+    size: document.getElementById("size").value.trim(),
+    price: Number(document.getElementById("price").value) || 0,
+    cost: Number(document.getElementById("cost").value) || 0,
+    platform: document.getElementById("platform").value,
+    location: document.getElementById("location").value.trim(),
+    status: document.getElementById("status").value,
+    notes: document.getElementById("notes").value.trim(),
+    photo: photoChanged ? currentPhoto : (old ? old.photo : ""),
+    created: old ? old.created : new Date().toISOString(),
+    updated: new Date().toISOString()
+  };
+
+  const previous = [...inventory];
+
+  if(old){
+    inventory = inventory.map(entry=>entry.id === id ? item : entry);
+  }else{
+    inventory.unshift(item);
+  }
+
+  if(!persist()){
+    inventory = previous;
+    return;
+  }
+
+  closeForm();
+  render();
+}
+
+function editItem(id){
+  const item = inventory.find(entry=>entry.id === id);
+  if(!item) return;
+
+  document.getElementById("editId").value = item.id;
+  document.getElementById("name").value = item.name || "";
+  document.getElementById("brand").value = item.brand || "";
+  document.getElementById("size").value = item.size || "";
+  document.getElementById("price").value = item.price || "";
+  document.getElementById("cost").value = item.cost || "";
+  document.getElementById("platform").value = item.platform || "Vinted";
+  document.getElementById("location").value = item.location || "";
+  document.getElementById("status").value = item.status || "Online";
+  document.getElementById("notes").value = item.notes || "";
+
+  currentPhoto = item.photo || "";
+  photoChanged = false;
+
+  const preview = document.getElementById("preview");
+
+  if(currentPhoto){
+    preview.src = currentPhoto;
+    preview.style.display = "block";
+  }else{
+    preview.style.display = "none";
+  }
+
+  document.getElementById("formTitle").textContent = "Artikel bearbeiten";
+  document.getElementById("formbox").style.display = "block";
+  document.getElementById("formbox").scrollIntoView({behavior:"smooth"});
+}
+
+function deleteItem(id){
+  if(!confirm("Diesen Artikel wirklich löschen?")) return;
+
+  const previous = [...inventory];
+  inventory = inventory.filter(item=>item.id !== id);
+
+  if(!persist()){
+    inventory = previous;
+    return;
+  }
+
+  render();
+}
+
+function markSold(id){
+  const previous = [...inventory];
+
+  inventory = inventory.map(item=>
+    item.id === id ? {...item,status:"Verkauft"} : item
+  );
+
+  if(!persist()){
+    inventory = previous;
+    return;
+  }
+
+  render();
+}
+
+function render(){
+  const search = document.getElementById("search").value.toLowerCase();
+  const status = document.getElementById("filterStatus").value;
+  const platform = document.getElementById("filterPlatform").value;
+
+  const filtered = inventory.filter(item=>{
+    const text = [
+      item.name,item.brand,item.size,item.location,item.notes
+    ].join(" ").toLowerCase();
+
+    return text.includes(search)
+      && (!status || item.status === status)
+      && (!platform || item.platform === platform);
+  });
+
+  document.getElementById("totalCount").textContent = inventory.length;
+
+  const sold = inventory.filter(item=>item.status === "Verkauft");
+
+  document.getElementById("soldCount").textContent = sold.length;
+
+  const revenue = sold.reduce((sum,item)=>sum + (Number(item.price)||0),0);
+
+  document.getElementById("revenue").textContent =
+    revenue.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+
+  const container = document.getElementById("items");
+  container.innerHTML = "";
+
+  if(filtered.length === 0){
+    container.innerHTML = '<div class="empty">Noch keine Artikel vorhanden.</div>';
+    return;
+  }
+
+  filtered.forEach(item=>{
+    const card = document.createElement("article");
+    card.className = "item";
+
+    const img = document.createElement("img");
+    img.alt = item.name || "Artikelbild";
+
+    if(item.photo){
+      img.src = item.photo;
+    }else{
+      img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='100%25' height='100%25' fill='%23292929'/%3E%3Ctext x='50%25' y='50%25' fill='%23888' text-anchor='middle' font-size='18'%3ESecondly%3C/text%3E%3C/svg%3E";
+    }
+
+    const content = document.createElement("div");
+    content.className = "item-content";
+
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+
+    const brand = document.createElement("p");
+    brand.textContent = item.brand || "";
+
+    const size = document.createElement("p");
+    size.textContent = item.size ? "Größe: " + item.size : "";
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = (Number(item.price)||0).toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+
+    const tags = document.createElement("div");
+    tags.innerHTML = "";
+
+    [item.platform,item.status].forEach(value=>{
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = value || "";
+      tags.appendChild(tag);
+    });
+
+    const location = document.createElement("p");
+    location.textContent = item.location ? "Lager: " + item.location : "";
+
+    const notes = document.createElement("p");
+    notes.textContent = item.notes || "";
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const edit = document.createElement("button");
+    edit.className = "secondary";
+    edit.textContent = "Bearbeiten";
+    edit.onclick = ()=>editItem(item.id);
+
+    const del = document.createElement("button");
+    del.className = "danger";
+    del.textContent = "Löschen";
+    del.onclick = ()=>deleteItem(item.id);
+
+    actions.appendChild(edit);
+    actions.appendChild(del);
+
+    if(item.status !== "Verkauft"){
+      const soldButton = document.createElement("button");
+      soldButton.className = "primary";
+      soldButton.textContent = "Verkauft";
+      soldButton.onclick = ()=>markSold(item.id);
+      actions.appendChild(soldButton);
+    }
+
+    content.append(title,brand,size,price,tags,location,notes,actions);
+    card.append(img,content);
+    container.appendChild(card);
+  });
+}
+
+function exportBackup(){
+  const data = JSON.stringify(inventory,null,2);
+  const blob = new Blob([data],{type:"application/json"});
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "secondly-backup.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
+
+loadData();
+render();
 </script>
-</body></html>
+
+</body>
+</html>
