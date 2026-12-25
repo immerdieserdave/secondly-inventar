@@ -1,5 +1,5 @@
 // Secondly Verkäufe – Service Worker (offline-fähig)
-const CACHE = "secondly-verkaeufe-v3";
+const CACHE = "secondly-verkaeufe-v4";
 const ASSETS = ["./", "index.html", "manifest.json"];
 
 self.addEventListener("install", e => {
