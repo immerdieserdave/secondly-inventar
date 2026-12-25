@@ -9,7 +9,7 @@ mehr, nur noch Verkäufe – schnell eingetragen, Gesamt-Erlös immer im Blick.
 - **Gesamt-Erlös** groß oben, dazu Heute / Diese Woche / Dieser Monat,
   Anzahl Verkäufe und Durchschnittspreis
 - **Verkauf eintragen in unter 20 Sekunden:** Foto, Titel, Preis,
-  Wer (Dave/Partnerin), Wo (Vinted/eBay/Depop/Kleinanzeigen/Offline),
+  Wer (Dave/Agatha Kristy), Wo (Vinted/eBay/Depop/Kleinanzeigen/Offline),
   Zielort, Datum, Info – Foto wird automatisch komprimiert
 - **Liste** aller Verkäufe mit Suche und Filtern (Person, Plattform, Monat),
   Eintrag antippen zum Bearbeiten/Löschen
@@ -24,7 +24,7 @@ mehr, nur noch Verkäufe – schnell eingetragen, Gesamt-Erlös immer im Blick.
 - **Export:** Knopf „⬇ Export“ lädt eine JSON-Datei mit allen Verkäufen
 - **Import:** Knopf „⬆ Import“ liest so eine Datei ein. Neue Einträge kommen
   dazu, geänderte werden übernommen (jeder Eintrag hat ID + `updatedAt`) –
-  so können Dave und seine Partnerin ihre Stände per Datei abgleichen,
+  so können Dave und Agatha Kristy ihre Stände per Datei abgleichen,
   z. B. per WhatsApp schicken
 
 ## Sync später

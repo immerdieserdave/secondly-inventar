@@ -85,7 +85,7 @@ input[type=text],input[type=number],input[type=date],select,textarea{width:100%;
   <h2>Verkäufe</h2>
   <div class="filters">
     <input type="search" id="search" placeholder="Suchen …">
-    <select id="filterPerson"><option value="">Alle</option><option value="Dave">Dave</option><option value="Partnerin">Partnerin</option></select>
+    <select id="filterPerson"><option value="">Alle</option><option value="Dave">Dave</option><option value="Partnerin">Agatha Kristy</option></select>
     <select id="filterPlatform"><option value="">Alle Plattformen</option></select>
     <select id="filterMonth"><option value="">Alle Monate</option></select>
   </div>
@@ -116,7 +116,7 @@ input[type=text],input[type=number],input[type=date],select,textarea{width:100%;
   <label>Wer?</label>
   <div class="chips" id="personChips">
     <button type="button" class="chip sel" data-v="Dave">Dave</button>
-    <button type="button" class="chip" data-v="Partnerin">Partnerin</button>
+    <button type="button" class="chip" data-v="Partnerin">Agatha Kristy</button>
   </div>
   <label>Wo?</label>
   <div class="chips" id="platformChips"></div>
@@ -135,6 +135,8 @@ input[type=text],input[type=number],input[type=date],select,textarea{width:100%;
 
 <script>
 "use strict";
+const PERSON_LABELS = {"Partnerin":"Agatha Kristy"};
+const personLabel = p => PERSON_LABELS[p] || p;
 const PLATFORMS = ["Vinted","eBay","Depop","Kleinanzeigen","Offline"];
 const SEED = [
  {title:"Benetton-Hemd",price:19.90,person:"Dave",platform:"Vinted",place:"Amsterdam",date:"2026-12-22",note:""},
@@ -218,7 +220,7 @@ function render(){
       ${s.photo?`<img src="${s.photo}" alt="">`:`<div class="ph">🌼</div>`}
       <div class="info">
         <div class="title">${esc(s.title)}</div>
-        <div class="meta">${fmtDate(s.date)} · ${esc(s.platform)}${s.place?" · "+esc(s.place):""} <span class="badge ${s.person==="Partnerin"?"partner":""}">${esc(s.person)}</span></div>
+        <div class="meta">${fmtDate(s.date)} · ${esc(s.platform)}${s.place?" · "+esc(s.place):""} <span class="badge ${s.person==="Partnerin"?"partner":""}">${esc(personLabel(s.person))}</span></div>
         ${s.note?`<div class="meta">${esc(s.note)}</div>`:""}
       </div>
       <div class="price">${eur(s.price)}</div>
@@ -234,13 +236,13 @@ function render(){
 }
 
 // ---------- Dialog ----------
-function chips(elId, values, get, set, teal){
+function chips(elId, values, get, set, teal, label){
   const el=$(elId);
-  el.innerHTML=values.map(v=>`<button type="button" class="chip ${teal?"teal":""} ${get()===v?"sel":""}" data-v="${v}">${v}</button>`).join("");
-  el.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ set(c.dataset.v); chips(elId,values,get,set,teal); }));
+  el.innerHTML=values.map(v=>`<button type="button" class="chip ${teal?"teal":""} ${get()===v?"sel":""}" data-v="${v}">${label?label(v):v}</button>`).join("");
+  el.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{ set(c.dataset.v); chips(elId,values,get,set,teal,label); }));
 }
 function refreshChips(){
-  chips("personChips",["Dave","Partnerin"],()=>curPerson,v=>curPerson=v,true);
+  chips("personChips",["Dave","Partnerin"],()=>curPerson,v=>curPerson=v,true,personLabel);
   chips("platformChips",PLATFORMS,()=>curPlatform,v=>curPlatform=v,false);
 }
 function openDlg(s){
